@@ -3426,3 +3426,156 @@ updated: null
 comments: true
 map: false
 ```
+
+## A21. One Shot or Phases? The PMP App, Built Both Ways
+
+*This article compares two AI-assisted builds of one web app: an orchestrated pass (one AI session directing other AI agents) and a step-by-step build. It follows "One Shot or Phases? Building the Same Android App Two Ways".*
+
+### What the PMP app does
+
+The app helps teams to manage projects. PMP stands for project management professional, the name of the method family that the specification follows: the team agrees a plan first and then controls the work against it.
+
+Users form teams, where roles control what each member may change. Each project divides its work into a tree of tasks, which can depend on each other. Budget lines track costs.
+
+After planning, a baseline (a saved copy of the agreed schedule and budget) is approved by the project manager or the owner. A later change needs an approved change request. The product requirements document (PRD) exempts actual and forecast values from this rule. The app also produces status reports and earned value, which compares completed work with planned and actual cost.
+
+Both builds cover milestones M1 to M3, the first three scope stages in the PRD.
+
+![Project overview page with a row of section tabs, project dates, a work breakdown list, phase progress rows and a schedule table](images/pmp-one-shot-vs-phases/19-overview-filled-oneshot.png "Project overview. One-shot build.")
+
+![Project overview page with a side menu, four summary cards, a list of project phases and a risk panel](images/pmp-one-shot-vs-phases/19-overview-filled-stepwise.png "Project overview. Step-by-step build.")
+
+### Two ways to build the same app
+
+The one-shot build was one pass: a short interview, a planning agent, then coding and review agents, in 3 commits.
+
+The step-by-step build began with planning, which produced a refined PRD, an architecture document, a mockup, a storyboard and 25 phase prompts. Each phase needed a check and review.
+
+The comparison is not like for like: the identical PRD both received had been refined during step-by-step planning. One operator ran the step-by-step build first.
+
+### What we measured
+
+- Logs, git history, code, dependency audits, type checks (automated checks of how code uses data) and some tests.
+- A scripted browser run of 8 user tasks, with an accessibility scan.
+- Security requests against both apps on a local machine.
+
+### Results
+
+#### Speed
+
+| | One-shot | Step-by-step |
+|---|---|---|
+| Planning before build | about 2 minutes | not measured |
+| Build, wall clock time (start to end, pauses included) | about 8 h 32 min | about 20 h |
+| Active build time | about 70 minutes (estimate) | not measured |
+
+The one-shot log has an unexplained gap of 7 h 22 min. The step-by-step build ran unattended for much of the time. The one-shot build also appears to have run largely without supervision, so this is probably not a contrast between autonomous and hands-on work. Human hours were not logged.
+
+#### Errors, tests and dependencies
+
+The one-shot log gives about 25 incidents and 46 review findings. The step-by-step build had at least about 45 defects found in review. These are not comparable: the logs counted different things and review rounds differed.
+
+Re-run, the one-shot build passed 283 of 283 shared and 38 of 38 web tests, and the step-by-step build 339 of 339 shared and web tests. Only four API tests were re-run for the one-shot build, and none for the step-by-step build; the API and database test counts (106 and 652) are from the logs. The one-shot build has about 4,300 lines of test code, and the step-by-step build has about 11,800.
+
+Audits found no problems in production packages; only the step-by-step build had 4 moderate findings, in development tools.
+
+#### Architecture and stack
+
+Both use React, Fastify and PostgreSQL 16 in one repository. The one-shot build writes queries by hand; the step-by-step build uses a query library (Drizzle).
+
+#### User interface
+
+Both completed all 8 tasks. A step is one click, entry, selection or opened email link.
+
+| Measure | One-shot | Step-by-step |
+|---|---|---|
+| Steps for 8 tasks | 85 | 94 |
+| Accessibility scan violations | 0 | 1 minor |
+
+The scan covers only part of WCAG (web accessibility guidelines) and no screen reader test was run, so zero violations does not mean the app is accessible. Steps were hand-counted. Fewer steps do not always mean easier: the step-by-step screens give more guidance, such as checks before baseline approval.
+
+![Baseline approval page with a warning, two linked budget line messages and a disabled approval button](images/pmp-one-shot-vs-phases/12-baseline-oneshot.png "Baseline approval. One-shot build.")
+
+![Baseline approval page with a list of pass and fail checks, a list of items to be saved and a disabled approval button](images/pmp-one-shot-vs-phases/12-baseline-stepwise.png "Baseline approval. Step-by-step build.")
+
+![Change request page with a submitted label, schedule and cost impact, a table of proposed changes and three buttons](images/pmp-one-shot-vs-phases/13-change-request-oneshot.png "Change request. One-shot build.")
+
+![Change request page with proposed items, schedule and cost impact, approval buttons and a baseline history panel](images/pmp-one-shot-vs-phases/13-change-request-stepwise.png "Change request. Step-by-step build.")
+
+![Status report page with health labels and report figures in lines of text and a print button](images/pmp-one-shot-vs-phases/15-status-report-oneshot.png "Status report. One-shot build.")
+
+![Status report page with a summary card of four figures above a table of saved reports](images/pmp-one-shot-vs-phases/15-status-report-stepwise.png "Status report. Step-by-step build.")
+
+![Earned value page with labels and values stacked in one text column](images/pmp-one-shot-vs-phases/16-earned-value-oneshot.png "Earned value. One-shot build.")
+
+![Earned value page with four summary tiles above a cost and schedule trend chart](images/pmp-one-shot-vs-phases/16-earned-value-stepwise.png "Earned value. Step-by-step build.")
+
+Each build has two notable defects. In the one-shot build, task titles on a screen 390 px wide (a narrow phone width) wrap a few letters per line. It also saves a blank forecast cost and shows it as zero.
+
+![Narrow task list in which each task title wraps into several short lines](images/pmp-one-shot-vs-phases/20-tasks-390-oneshot.png "Task list at 390 px. One-shot build.")
+
+![Narrow task list table with task, assignee, due date, status and percent columns](images/pmp-one-shot-vs-phases/20-tasks-390-stepwise.png "Task list at 390 px. Step-by-step build.")
+
+In the step-by-step build, an invited person who is signed out and then creates an account loses the invitation and must open the email link again. The app also tells new members they cannot create projects, then invites them to start one.
+
+The one-shot build keeps it if signup happens in the same browser, but its first screen is a plain login that does not mention it.
+
+![Login form with email and password fields and no mention of an invitation](images/pmp-one-shot-vs-phases/06-invite-landing-oneshot.png "First screen for an invited person. One-shot build.")
+
+![Page titled Join a team that names the inviter, team and role, with buttons to accept or decline](images/pmp-one-shot-vs-phases/06-invite-landing-stepwise.png "First screen for an invited person. Step-by-step build.")
+
+#### Security
+
+Both builds have one flaw that we rate High, described in the next section.
+
+Both also allow lost updates, where the last save silently replaces an earlier one (Medium). The one-shot server can reject an outdated edit, but its screens do not send the information needed. The step-by-step server has no such check.
+
+Selected other items:
+
+- The one-shot build does not limit how often a signed-in user can send mail or upload files (Medium). Its login limit is per network address only and held in memory, and attachments are not included in backups (Medium). It accepts HTML, SVG and EXE uploads, although it serves them as downloads (Low).
+- The step-by-step server connects to its database with full administrator rights, its backups are not encrypted, it has no CAPTCHA, and it uses Node 20 images that are past end of life (Medium). Its login limit by network address can be bypassed by a forged request header sent directly to the server, but the limit per account held (Low).
+- Neither development server sends the usual security headers (Low).
+
+Our requests found no problem with access between teams, role bypass (acting beyond one's role), forged requests from other sites, or script injection on six pages. Sessions ended correctly, used links failed, and accounts could not be discovered. This covers only the requests tried.
+
+### Shared finding: invitations
+
+A project manager can invite someone and later be removed or given a lower role. If the invitation was for the project manager role, the invited person still becomes a project manager after the inviting manager is removed or demoted. We confirmed this with live requests against both apps.
+
+Both builds recorded this and shipped with it open; neither rated it high. The one-shot app lets a pending invitation be revoked by hand, but the step-by-step app has no way to revoke one.
+
+Apps should delete or re-check pending invitations when the sender loses that right.
+
+### Limits
+
+- One build per method, with unequal inputs, does not show average performance.
+- The evaluation was AI-assisted, with no human users, and task time was not measured.
+- The one-shot build had 7 recorded review rounds. The step-by-step build reviewed all 25 phases.
+- Neither production setup has had real use.
+
+### When each method fits
+
+A one-shot build may fit a detailed specification, a one-day deadline and later human review. Here it had fewer tests and a plainer interface, and one review loop stopped with known issues open.
+
+A step-by-step build may fit when the interface must be agreed before coding, or maintained code needs more tests and review records. Here it took more elapsed time, its process files grew large, and its automated checks did not always test real results.
+
+These are not a ranking.
+
+### Closing
+
+More review did not get the invitation flaw fixed, so a person still has to judge each recorded risk before release.
+
+### Site metadata
+
+```yaml
+title: "One Shot or Phases? The PMP App, Built Both Ways"
+lang: en
+translationKey: pmp-one-shot-vs-phases
+categories: [ai-projects]
+tags: [vibe-coding, ai-coding, spec-driven-development, web-security, honest-evaluation]
+summary: "Two AI builds of one project management app from the same PRD, run locally: one orchestrated pass against 25 reviewed phases. Speed, errors, tests, UI, and a High security flaw both shipped."
+published: 2026-12-30
+updated: null
+comments: true
+map: false
+```
